@@ -22,20 +22,17 @@ func render(_ px: Int) -> Data {
                         NSColor(red: 0.17, green: 0.22, blue: 0.55, alpha: 1)])!
         .draw(in: shape, angle: -60)
 
-    let car = NSImage(systemSymbolName: "car.side.fill", accessibilityDescription: nil)!
-        .withSymbolConfiguration(.init(pointSize: 330, weight: .regular).applying(.init(paletteColors: [.white])))!
-    car.draw(in: NSRect(x: 512 - car.size.width / 2, y: 270, width: car.size.width, height: car.size.height))
-
-    // Euro badge, top right.
-    let badge = NSRect(x: 600, y: 600, width: 230, height: 230)
-    NSColor.white.setFill()
-    NSBezierPath(ovalIn: badge).fill()
-    let euro = NSAttributedString(string: "€", attributes: [
-        .font: NSFont.systemFont(ofSize: 160, weight: .heavy),
-        .foregroundColor: NSColor(red: 0.86, green: 0.09, blue: 0.47, alpha: 1),
-    ])
-    let size = euro.size()
-    euro.draw(at: NSPoint(x: badge.midX - size.width / 2, y: badge.midY - size.height / 2))
+    // The larger train and lower car share a baseline at small Dock sizes.
+    func symbol(_ name: String, in box: CGRect) {
+        let config = NSImage.SymbolConfiguration(pointSize: 300, weight: .semibold)
+            .applying(.init(paletteColors: [.white]))
+        let image = NSImage(systemSymbolName: name, accessibilityDescription: nil)!.withSymbolConfiguration(config)!
+        let scale = min(box.width / image.size.width, box.height / image.size.height)
+        let size = CGSize(width: image.size.width * scale, height: image.size.height * scale)
+        image.draw(in: CGRect(x: box.midX - size.width / 2, y: box.minY, width: size.width, height: size.height))
+    }
+    symbol("tram.fill", in: CGRect(x: 181, y: 331, width: 318, height: 405))
+    symbol("car.fill", in: CGRect(x: 520, y: 334, width: 330, height: 275))
 
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!
